@@ -223,15 +223,49 @@ class _ShellState extends State<Shell> {
     final pages = [const HomeTab(), const ExploreTab(), const MapTab(), const TripsTab(), const MoreTab()];
     return Scaffold(
       body: IndexedStack(index: i, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: i, onDestinationSelected: (v) => setState(() => i = v),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: core('home')),
-          NavigationDestination(icon: const Icon(Icons.explore_outlined), selectedIcon: const Icon(Icons.explore), label: core('explore')),
-          NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map), label: core('map')),
-          NavigationDestination(icon: const Icon(Icons.luggage_outlined), selectedIcon: const Icon(Icons.luggage), label: core('trips')),
-          NavigationDestination(icon: const Icon(Icons.apps), label: core('more')),
-        ],
+      bottomNavigationBar: _NavBar(index: i, onTap: (v) => setState(() => i = v)),
+    );
+  }
+}
+
+class _NavBar extends StatelessWidget {
+  final int index;
+  final ValueChanged<int> onTap;
+  const _NavBar({required this.index, required this.onTap});
+  @override
+  Widget build(BuildContext c) {
+    final items = <(IconData, IconData, String)>[
+      (Icons.home_outlined, Icons.home, core('home')),
+      (Icons.explore_outlined, Icons.explore, core('explore')),
+      (Icons.map_outlined, Icons.map, core('map')),
+      (Icons.luggage_outlined, Icons.luggage, core('trips')),
+      (Icons.apps, Icons.apps, core('more')),
+    ];
+    return Material(
+      color: Colors.white,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(children: [
+            for (var k = 0; k < items.length; k++)
+              Expanded(
+                child: InkWell(
+                  onTap: () => onTap(k),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+                      decoration: BoxDecoration(color: k == index ? kGold.withValues(alpha: 0.3) : Colors.transparent, borderRadius: BorderRadius.circular(16)),
+                      child: Icon(k == index ? items[k].$2 : items[k].$1, color: k == index ? kNavy : Colors.black54, size: 24),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(items[k].$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, fontWeight: k == index ? FontWeight.w800 : FontWeight.w500, color: k == index ? kNavy : Colors.black54)),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'cloud.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (d) => Material(color: const Color(0xFFFFF3E0), child: Padding(padding: const EdgeInsets.all(8), child: Text('UI error: ${d.exceptionAsString()}', style: const TextStyle(fontSize: 10, color: Colors.black87))));
   S = AppState();
   await S.load();
   await loadData();
