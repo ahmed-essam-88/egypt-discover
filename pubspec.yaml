@@ -17,6 +17,11 @@ dependencies:
   http: ^1.2.0
   flutter_tts: ^4.2.0
   speech_to_text: ^7.0.0
+  image_picker: ^1.2.4
+  google_mlkit_translation: ^1.0.3
+  google_mlkit_image_labeling: ^1.0.3
+  google_mlkit_text_recognition: ^1.0.3
+  google_mlkit_language_id: ^1.0.3
 
 dev_dependencies:
   flutter_test:

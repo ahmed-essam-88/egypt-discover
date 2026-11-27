@@ -11,6 +11,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
+import 'ai_tools.dart';
 
 // ============ shared widgets ============
 Future<void> openUrl(String u) async {
@@ -728,6 +729,7 @@ class MoreTab extends StatelessWidget {
       appBar: AppBar(title: Text(core('more'))),
       body: ListView(padding: const EdgeInsets.all(12), children: [
         item(Icons.smart_toy_outlined, core('guide'), tr('اسأل عن الأماكن والتاريخ وخطط الرحلات (بدون إنترنت)', 'Ask about places, history and trip plans (works offline)'), const GuideScreen()),
+        item(Icons.auto_awesome, tr('كاميرا وترجمة', 'Camera & translator'), tr('تعرّف على الصور وترجمة على الجهاز (مجاني)', 'Photo recognition and on-device translation (free)'), const AiToolsScreen()),
         item(Icons.dashboard_customize_outlined, tr('لوحة المسافر', 'Traveler dashboard'), tr('الطقس، العملة، الميزانية، قائمة الحقائب، ملاحظات', 'Weather, currency, budget, packing list, notes'), const DashboardScreen()),
         item(Icons.restaurant, tr('المطبخ المصري', 'Egyptian cuisine'), tr('كشري، فول، طعمية، ملوخية…', 'Koshary, ful, ta\'amiya, molokhia…'), const FoodScreen()),
         item(Icons.menu_book, tr('التاريخ والثقافة', 'History & culture'), tr('الحقب، الشخصيات، اختبار', 'Eras, people, quiz'), const CultureScreen()),
@@ -1183,6 +1185,7 @@ class StatusScreen extends StatelessWidget {
       tr('مخطط رحلة بمسافات حقيقية، تعديل، تقدّم، تصدير', 'Trip planner with real distances, editing, progress, export'),
       tr('مرشد على الجهاز (بحث في القاعدة، ليس ذكاءً توليدياً) مع صوت ومستويات شرح', 'On-device guide (database search, not generative AI) with voice and explanation levels'),
       tr('أكلات، تاريخ وثقافة، اختبار، جواز سفر وأختام', 'Food, history and culture, quiz, passport stamps'),
+      tr('كاميرا وترجمة على الجهاز (ML Kit): علامات الصور، قراءة نص لاتيني، ترجمة بين 8 لغات', 'On-device camera and translator (ML Kit): photo labels, Latin text reading, translation between 8 languages'),
       tr('لوحة المسافر: طقس (Open-Meteo)، عملات (open.er-api)، ميزانية، قائمة تجهيز، ملاحظات', 'Dashboard: weather (Open-Meteo), currency (open.er-api), budget, packing list, notes'),
       tr('طوارئ: أرقام رسمية، مستشفيات قريبة، مشاركة الموقع بموافقتك', 'Emergency: official numbers, nearby hospitals, location sharing with your consent'),
       tr('15 نمط سياحة، 8 لغات للواجهة، حجم خط وتباين', '15 tourism modes, 8 UI languages, text size and contrast'),
@@ -1190,9 +1193,9 @@ class StatusScreen extends StatelessWidget {
     final no = [
       tr('الحجز والدفع والطيران داخل التطبيق: يحتاج اتفاقيات مدفوعة. نفتح مواقع رسمية فقط', 'In-app booking, payments, flights: needs paid provider agreements. We only link to official sites'),
       tr('مواعيد العمل والأسعار والوصول للكراسي: غير مدرجة لعدم وجود مصدر رسمي مجاني موحد', 'Opening hours, prices, wheelchair access: not included, no free official unified source'),
-      tr('ذكاء اصطناعي توليدي وتعرف الصور بالكاميرا: يحتاج مفتاح خدمة. لم يُبنَ بعد', 'Generative AI and camera recognition: needs a service key. Not built yet'),
+      tr('ذكاء اصطناعي توليدي (محادثة حرة): يحتاج مفتاح خدمة. لم يُبنَ. وتعرّف الكاميرا عام (علامات) وليس باسم المعلم', 'Generative AI chat: needs a service key, not built. Camera recognition gives generic labels, not exact landmark names'),
       tr('المجتمع، المتجر، الإدارة، الحسابات: يحتاج خادماً (Firebase مجاني ممكن). لم يُبنَ بعد', 'Community, marketplace, admin, accounts: needs a backend (free Firebase possible). Not built yet'),
-      tr('الواقع المعزز و3D والجولات الافتراضية والترجمة بالكاميرا: لم تُبنَ بعد', 'AR, 3D, virtual tours, camera translation: not built yet'),
+      tr('الواقع المعزز و3D والجولات الافتراضية: لم تُبنَ بعد', 'AR, 3D, virtual tours: not built yet'),
       tr('الخرائط بدون إنترنت: الأماكن المحفوظة تعمل، لكن بلاط الخريطة لا يُحمّل', 'Offline maps: saved places work, but map tiles are not downloaded'),
       tr('النصوص بلغات غير العربية والإنجليزية: الواجهة فقط', 'Text in languages other than Arabic and English: UI only'),
     ];
