@@ -179,7 +179,7 @@ class _OnbState extends State<Onboarding> {
   @override
   Widget build(BuildContext c) {
     final pages = [
-      (Icons.account_balance, tr('استكشف ١٣٠ مكاناً في كل المحافظات الـ٢٧', 'Explore 130 places across all 27 governorates'), tr('أسماء بالعربية والإنجليزية وإحداثيات حقيقية ومصادر لكل معلومة.', 'Arabic and English names, real coordinates and a source for every fact.')),
+      (Icons.account_balance, tr('استكشف ١٢٨ مكاناً في كل المحافظات الـ٢٧', 'Explore 128 places across all 27 governorates'), tr('أسماء بالعربية والإنجليزية وإحداثيات حقيقية ومصادر لكل معلومة.', 'Arabic and English names, real coordinates and a source for every fact.')),
       (Icons.map_outlined, tr('خريطة وخطة رحلة', 'Map and trip planner'), tr('خريطة OpenStreetMap، فنادق ومطاعم ومستشفيات قريبة، وخطة رحلة بمسافات حقيقية.', 'OpenStreetMap, nearby hotels, restaurants and hospitals, and a trip plan with real distances.')),
       (Icons.shield_outlined, tr('أمانك أولاً', 'Safety first'), tr('أرقام الطوارئ الرسمية بضغطة واحدة. التطبيق لا يحل محل الخدمات الرسمية.', 'Official emergency numbers one tap away. The app does not replace official services.')),
     ];
@@ -502,7 +502,7 @@ class _DetailState extends State<DetailScreen> {
             Chip(avatar: const Icon(Icons.place, size: 16), label: Text(govOf(p.gov).name)),
             Chip(avatar: Icon(catOf(p.cat).icon, size: 16), label: Text(catOf(p.cat).name)),
           ]),
-          if (p.short.isNotEmpty) Text(p.short, style: const TextStyle(fontWeight: FontWeight.w700, color: kGold)),
+          if (p.short.isNotEmpty) Tx(p.short, style: const TextStyle(fontWeight: FontWeight.w700, color: kGold)),
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(onPressed: _speak, icon: Icon(speaking ? Icons.stop : Icons.volume_up), label: Text(speaking ? tr('إيقاف', 'Stop') : tr('جولة صوتية', 'Audio guide'))),
@@ -511,7 +511,7 @@ class _DetailState extends State<DetailScreen> {
             OutlinedButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: '${p.name} - ${govOf(p.gov).name}\n${p.url}')); snack(c, tr('تم النسخ', 'Copied')); }, icon: const Icon(Icons.share), label: Text(tr('نسخ للمشاركة', 'Copy to share'))),
           ]),
           const SizedBox(height: 14),
-          Text(p.desc, style: const TextStyle(fontSize: 15, height: 1.6)),
+          Tx(p.desc, style: const TextStyle(fontSize: 15, height: 1.6)),
           const SizedBox(height: 14),
           if (p.hasCoords) ...[
             Text(tr('الموقع', 'Location'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
@@ -655,7 +655,7 @@ class _PlannerState extends State<PlannerScreen> {
   final sel = <String>{'cairo', 'giza'};
   final interests = <String>{'historic'};
   double days = 3;
-  final name = TextEditingController(text: 'My Egypt trip');
+  final name = TextEditingController(text: tr('رحلتي في مصر', 'My Egypt trip'));
   @override
   Widget build(BuildContext c) => Scaffold(
         appBar: AppBar(title: Text(tr('مخطط الرحلة', 'Trip planner'))),
@@ -912,7 +912,7 @@ class EntryScreen extends StatelessWidget {
         body: ListView(padding: const EdgeInsets.all(16), children: [
           if (e.img != null) PlaceImage(e.img, h: 220),
           const SizedBox(height: 12),
-          Text(e.desc, style: const TextStyle(fontSize: 15, height: 1.6)),
+          Tx(e.desc, style: const TextStyle(fontSize: 15, height: 1.6)),
           const SizedBox(height: 10),
           OutlinedButton.icon(onPressed: () async { await tts.setLanguage(S.ar ? 'ar' : 'en-US'); await tts.speak(e.desc); }, icon: const Icon(Icons.volume_up), label: Text(tr('استمع', 'Listen'))),
           const Divider(height: 28),
@@ -1215,7 +1215,7 @@ class StatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final works = [
-      tr('130 مكاناً في 27 محافظة (ويكيبيديا): أسماء عربي/إنجليزي، وصف، صورة، إحداثيات، مصدر', '130 places in all 27 governorates (Wikipedia): AR/EN names, description, photo, coordinates, source'),
+      tr('128 مكاناً في 27 محافظة (ويكيبيديا): أسماء عربي/إنجليزي، وصف، صورة، إحداثيات، مصدر', '128 places in all 27 governorates (Wikipedia): AR/EN names, description, photo, coordinates, source'),
       tr('بحث ذكي بالعربية والإنجليزية مع تصحيح إملائي وبحث صوتي (إن دعمه الجهاز)', 'Search in Arabic/English with typo tolerance and voice search (if the device supports it)'),
       tr('خريطة OpenStreetMap مع فلاتر وموقعك وخدمات قريبة (فنادق، مطاعم، مستشفيات، صيدليات، محطات)', 'OpenStreetMap map with filters, your location and nearby services (hotels, restaurants, hospitals, pharmacies, stations)'),
       tr('مخطط رحلة بمسافات حقيقية، تعديل، تقدّم، تصدير', 'Trip planner with real distances, editing, progress, export'),

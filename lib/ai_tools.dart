@@ -8,6 +8,61 @@ import 'package:image_picker/image_picker.dart';
 import 'core.dart';
 import 'screens.dart';
 
+
+bool isLatinText(String s) {
+  var l = 0, a = 0;
+  for (final r in s.runes) { if ((r >= 65 && r <= 90) || (r >= 97 && r <= 122)) { l++; } else if (r >= 0x600 && r <= 0x6FF) { a++; } }
+  return l > a && l > 12;
+}
+
+/// English -> Arabic on device (ML Kit). Needs internet only the first time, to download the language models.
+Future<String> trEnAr(String text) async {
+  final mm = OnDeviceTranslatorModelManager();
+  await mm.downloadModel(TranslateLanguage.english.bcpCode);
+  await mm.downloadModel(TranslateLanguage.arabic.bcpCode);
+  final tl = OnDeviceTranslator(sourceLanguage: TranslateLanguage.english, targetLanguage: TranslateLanguage.arabic);
+  try {
+    final parts = text.split('\n');
+    final out = <String>[];
+    for (final p in parts) { out.add(p.trim().isEmpty ? p : await tl.translateText(p)); }
+    return out.join('\n');
+  } finally { await tl.close(); }
+}
+
+/// Text that is shown as-is, except in Arabic mode when only an English source text exists:
+/// then it offers an on-device machine translation (clearly marked).
+class Tx extends StatefulWidget {
+  final String text;
+  final TextStyle? style;
+  const Tx(this.text, {super.key, this.style});
+  @override
+  State<Tx> createState() => _TxState();
+}
+
+class _TxState extends State<Tx> {
+  String? out;
+  bool busy = false;
+  String? err;
+  Future<void> _go() async {
+    setState(() { busy = true; err = null; });
+    try { final r = await trEnAr(widget.text); if (mounted) setState(() { out = r; busy = false; }); }
+    catch (_) { if (mounted) setState(() { busy = false; err = tr('تعذرت الترجمة. أول مرة تحتاج إنترنت لتحميل نموذج اللغة (مجاني).', 'Translation failed. The first time needs internet to download the language model (free).'); }); }
+  }
+  @override
+  Widget build(BuildContext c) {
+    if (!S.ar || !isLatinText(widget.text)) return Text(widget.text, style: widget.style);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(out ?? widget.text, style: widget.style),
+      const SizedBox(height: 4),
+      Row(children: [
+        if (out == null) TextButton.icon(onPressed: busy ? null : _go, icon: busy ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.translate, size: 18), label: Text(tr('ترجم للعربية (على الجهاز)', 'Translate to Arabic (on device)'))),
+        Expanded(child: Text(out == null ? tr('هذا النص متاح بالإنجليزية فقط', 'This text is only available in English') : tr('ترجمة آلية على الجهاز، قد تحتوي أخطاء', 'Machine translation on the device, may contain mistakes'), style: const TextStyle(fontSize: 11, color: Colors.grey))),
+      ]),
+      if (err != null) Text(err!, style: const TextStyle(fontSize: 12, color: Colors.red)),
+    ]);
+  }
+}
+
 const _tl = <String, TranslateLanguage>{
   'en': TranslateLanguage.english, 'ar': TranslateLanguage.arabic, 'fr': TranslateLanguage.french, 'de': TranslateLanguage.german,
   'es': TranslateLanguage.spanish, 'it': TranslateLanguage.italian, 'ru': TranslateLanguage.russian, 'zh': TranslateLanguage.chinese,
@@ -34,7 +89,6 @@ const _hints = <String, List<String>>{
   'ruins': ['karnak', 'memphis-egypt'],
   'lighthouse': ['port-said-lighthouse'],
   'tower': ['cairo-tower'],
-  'bridge': ['stanley-bridge'],
   'dam': ['aswan-high-dam'],
 };
 
@@ -59,6 +113,7 @@ class RecognizeTab extends StatefulWidget {
 class _RecState extends State<RecognizeTab> {
   File? img;
   List<ImageLabel>? labels;
+  Map<String, String> labAr = {};
   String? ocr;
   String? ocrTr;
   bool busy = false;
@@ -117,7 +172,12 @@ class _RecState extends State<RecognizeTab> {
       if (labels != null) ...[
         sectionTitleInline(tr('ما يبدو في الصورة', 'What it looks like')),
         if (labels!.isEmpty) Text(tr('لم يتعرف على شيء بثقة كافية.', 'Nothing recognized with enough confidence.')),
-        ...labels!.map((l) => ListTile(dense: true, title: Text(l.label), trailing: Text('${(l.confidence * 100).round()}%', style: const TextStyle(color: kGold, fontWeight: FontWeight.w800)))),
+        if (S.ar && labels!.isNotEmpty && labAr.isEmpty) TextButton.icon(onPressed: busy ? null : () async {
+          setState(() { busy = true; });
+          try { final m = <String, String>{}; for (final l in labels!) { m[l.label] = await trEnAr(l.label); } setState(() { labAr = m; busy = false; }); }
+          catch (_) { setState(() { busy = false; err = tr('تعذرت الترجمة. أول مرة تحتاج إنترنت لتحميل نموذج اللغة (مجاني).', 'Translation failed. The first time needs internet to download the language model (free).'); }); }
+        }, icon: const Icon(Icons.translate), label: Text(tr('ترجم العلامات للعربية', 'Translate labels to Arabic'))),
+        ...labels!.map((l) => ListTile(dense: true, title: Text(S.ar ? (labAr[l.label] ?? l.label) : l.label), trailing: Text('${(l.confidence * 100).round()}%', style: const TextStyle(color: kGold, fontWeight: FontWeight.w800)))),
         if (matches.isNotEmpty) ...[sectionTitleInline(tr('أماكن قد تكون مرتبطة (تخمين)', 'Possibly related places (a guess)')), ...matches.take(5).map((p) => PlaceTile(p))],
         if (ocr != null && ocr!.isNotEmpty) ...[
           sectionTitleInline(tr('نص مقروء (لاتيني فقط)', 'Text found (Latin script only)')),

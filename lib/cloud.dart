@@ -74,12 +74,12 @@ class Cloud extends ChangeNotifier {
   }
 
   Future<void> sendVerify() async {
-    try { await http.post(Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$_key'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'requestType': 'VERIFY_EMAIL', 'idToken': idToken})); } catch (_) {}
+    try { await http.post(Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$_key'), headers: {'Content-Type': 'application/json', 'X-Firebase-Locale': _loc}, body: jsonEncode({'requestType': 'VERIFY_EMAIL', 'idToken': idToken})); } catch (_) {}
   }
 
   Future<String?> resetPassword(String em) async {
     try {
-      final r = await http.post(Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$_key'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'requestType': 'PASSWORD_RESET', 'email': em.trim()}));
+      final r = await http.post(Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=$_key'), headers: {'Content-Type': 'application/json', 'X-Firebase-Locale': _loc}, body: jsonEncode({'requestType': 'PASSWORD_RESET', 'email': em.trim()}));
       return r.statusCode == 200 ? null : _err(r);
     } catch (_) { return 'NETWORK'; }
   }
@@ -89,6 +89,7 @@ class Cloud extends ChangeNotifier {
   Future<void> reload() async { if (refreshToken != null) await _refresh(); }
 
   // ---- Firestore helpers ----
+  String get _loc => S.ar ? 'ar' : 'en';
   Map<String, String> get _h => {'Content-Type': 'application/json', if (idToken != null) 'Authorization': 'Bearer $idToken'};
 
   dynamic _val(Map v) {
@@ -154,5 +155,5 @@ String cloudErr(String e) {
   if (e.contains('INVALID_EMAIL')) return tr('بريد غير صالح', 'Invalid email');
   if (e.contains('PERMISSION_DENIED')) return tr('غير مسموح', 'Not allowed');
   if (e.contains('NETWORK')) return tr('تحقق من الإنترنت', 'Check your internet connection');
-  return e;
+  return tr('حدث خطأ. حاول مرة أخرى', 'Something went wrong. Try again') + ' ($e)';
 }
