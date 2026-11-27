@@ -9,7 +9,7 @@ import 'core.dart';
 
 const _key = 'AIzaSyAwBqXYUqjbTjUgP-jUTTPrEm-waWLo8NI';
 const _proj = 'egypt-discover-6b2db';
-const adminEmail = String.fromEnvironment('ADMIN_EMAIL', defaultValue: '');
+const adminEmail = String.fromEnvironment('ADMIN_EMAIL', defaultValue: 'hmada12hoka@gmail.com');
 const _fs = 'https://firestore.googleapis.com/v1/projects/$_proj/databases/(default)/documents';
 
 class Cloud extends ChangeNotifier {
