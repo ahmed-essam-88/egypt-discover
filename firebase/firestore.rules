@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ADMIN_EMAIL_HERE';
+    }
+    function ownsNew() { return signedIn() && request.resource.data.uid == request.auth.uid; }
+    function okText(f) { return request.resource.data[f] is string && request.resource.data[f].size() <= 600; }
+
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if ownsNew() && okText('text');
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /announcements/{id} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+    }
+    match /providers/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if ownsNew() && request.resource.data.status == 'pending' && okText('desc');
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

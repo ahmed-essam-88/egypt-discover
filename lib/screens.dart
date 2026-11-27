@@ -12,6 +12,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'core.dart';
 import 'ai_tools.dart';
+import 'community.dart';
 
 // ============ shared widgets ============
 Future<void> openUrl(String u) async {
@@ -730,6 +731,7 @@ class MoreTab extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(12), children: [
         item(Icons.smart_toy_outlined, core('guide'), tr('اسأل عن الأماكن والتاريخ وخطط الرحلات (بدون إنترنت)', 'Ask about places, history and trip plans (works offline)'), const GuideScreen()),
         item(Icons.auto_awesome, tr('كاميرا وترجمة', 'Camera & translator'), tr('تعرّف على الصور وترجمة على الجهاز (مجاني)', 'Photo recognition and on-device translation (free)'), const AiToolsScreen()),
+        item(Icons.groups_2_outlined, tr('المجتمع والحساب', 'Community & account'), tr('منشورات، مزوّدو خدمة، إعلانات (يحتاج حساب مجاني)', 'Posts, providers, news (free account)'), const CommunityScreen()),
         item(Icons.dashboard_customize_outlined, tr('لوحة المسافر', 'Traveler dashboard'), tr('الطقس، العملة، الميزانية، قائمة الحقائب، ملاحظات', 'Weather, currency, budget, packing list, notes'), const DashboardScreen()),
         item(Icons.restaurant, tr('المطبخ المصري', 'Egyptian cuisine'), tr('كشري، فول، طعمية، ملوخية…', 'Koshary, ful, ta\'amiya, molokhia…'), const FoodScreen()),
         item(Icons.menu_book, tr('التاريخ والثقافة', 'History & culture'), tr('الحقب، الشخصيات، اختبار', 'Eras, people, quiz'), const CultureScreen()),
@@ -1188,13 +1190,14 @@ class StatusScreen extends StatelessWidget {
       tr('كاميرا وترجمة على الجهاز (ML Kit): علامات الصور، قراءة نص لاتيني، ترجمة بين 8 لغات', 'On-device camera and translator (ML Kit): photo labels, Latin text reading, translation between 8 languages'),
       tr('لوحة المسافر: طقس (Open-Meteo)، عملات (open.er-api)، ميزانية، قائمة تجهيز، ملاحظات', 'Dashboard: weather (Open-Meteo), currency (open.er-api), budget, packing list, notes'),
       tr('طوارئ: أرقام رسمية، مستشفيات قريبة، مشاركة الموقع بموافقتك', 'Emergency: official numbers, nearby hospitals, location sharing with your consent'),
+      tr('حسابات مجانية (Firebase) ومجتمع: منشورات، مزوّدو خدمة بمراجعة الإدارة، إعلانات، شاشة إدارة لحساب المالك فقط', 'Free accounts (Firebase) and community: posts, provider listings with admin review, announcements, owner-only admin screen'),
       tr('15 نمط سياحة، 8 لغات للواجهة، حجم خط وتباين', '15 tourism modes, 8 UI languages, text size and contrast'),
     ];
     final no = [
       tr('الحجز والدفع والطيران داخل التطبيق: يحتاج اتفاقيات مدفوعة. نفتح مواقع رسمية فقط', 'In-app booking, payments, flights: needs paid provider agreements. We only link to official sites'),
       tr('مواعيد العمل والأسعار والوصول للكراسي: غير مدرجة لعدم وجود مصدر رسمي مجاني موحد', 'Opening hours, prices, wheelchair access: not included, no free official unified source'),
       tr('ذكاء اصطناعي توليدي (محادثة حرة): يحتاج مفتاح خدمة. لم يُبنَ. وتعرّف الكاميرا عام (علامات) وليس باسم المعلم', 'Generative AI chat: needs a service key, not built. Camera recognition gives generic labels, not exact landmark names'),
-      tr('المجتمع، المتجر، الإدارة، الحسابات: يحتاج خادماً (Firebase مجاني ممكن). لم يُبنَ بعد', 'Community, marketplace, admin, accounts: needs a backend (free Firebase possible). Not built yet'),
+      tr('متجر/سوق وتقييمات متقدمة ودردشة فورية: لم تُبنَ. المجتمع محدود بمنشورات ومزوّدين وإعلانات', 'Marketplace, advanced reviews, live chat: not built. Community is posts, provider listings and announcements only'),
       tr('الواقع المعزز و3D والجولات الافتراضية: لم تُبنَ بعد', 'AR, 3D, virtual tours: not built yet'),
       tr('الخرائط بدون إنترنت: الأماكن المحفوظة تعمل، لكن بلاط الخريطة لا يُحمّل', 'Offline maps: saved places work, but map tiles are not downloaded'),
       tr('النصوص بلغات غير العربية والإنجليزية: الواجهة فقط', 'Text in languages other than Arabic and English: UI only'),

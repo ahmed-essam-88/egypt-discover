@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'core.dart';
 import 'screens.dart';
+import 'cloud.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   S = AppState();
   await S.load();
   await loadData();
+  await cloud.load();
   runApp(const EgyptDiscoverApp());
 }
 
