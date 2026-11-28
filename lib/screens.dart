@@ -776,6 +776,7 @@ class MoreTab extends StatelessWidget {
         item(Icons.tune, tr('أنماط السياحة', 'Tourism modes'), modeOf(S.mode).name, const ModesScreen()),
         item(Icons.settings, core('settings'), tr('اللغة، حجم الخط، التباين', 'Language, text size, contrast'), const SettingsScreen()),
         item(Icons.fact_check_outlined, tr('ما يعمل وما لا يعمل', 'What works, what does not'), tr('تقرير صادق عن الميزات', 'Honest feature report'), const StatusScreen()),
+        Card(child: ListTile(leading: const Icon(Icons.code, color: kGold), title: Text(tr('المطوّر', 'Developer'), style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: const Text('احمد عصام محمد توفيق حسن'))),
       ]),
     );
   }
