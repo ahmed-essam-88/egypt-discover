@@ -1,0 +1,52 @@
+name: Restore a release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to rebuild and attach an APK to'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Show the version being rebuilt
+        run: grep -m1 '^version:' pubspec.yaml
+      - name: Build the APK
+        run: |
+          set -e
+          for i in 1 2 3 4; do
+            if flutter build apk --release; then exit 0; fi
+            echo "attempt $i failed; sleeping before retry"; sleep 90
+          done
+          echo "::error::flutter build apk failed after 4 attempts"; exit 1
+      - name: Attach the rebuilt APK to the release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -e
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          NAME="$(basename "$GITHUB_REPOSITORY")-$TAG.apk"
+          cp "$APK" "$NAME"
+          NOTE="APK rebuilt from tag $TAG on $(date -u +%Y-%m-%d). The original asset for this release was removed by mistake, so this file is a fresh build of the same code at the same version, not the identical original file."
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$NAME" --clobber
+          else
+            gh release create "$TAG" "$NAME" --title "$TAG" --notes "$NOTE" --prerelease
+          fi
