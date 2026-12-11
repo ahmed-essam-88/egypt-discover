@@ -29,7 +29,14 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
           echo "Release signing configured."
 
-      - run: flutter build apk --release
+      - name: Build release APK (retry on network errors)
+        run: |
+          set -e
+          for i in 1 2 3 4; do
+            if flutter build apk --release; then exit 0; fi
+            echo "attempt $i failed; sleeping before retry"; sleep 90
+          done
+          echo "::error::flutter build apk failed after 4 attempts"; exit 1
       - name: Verify the release signer and version
         env:
           EXPECTED: ${{ secrets.EXPECTED_SIGNER_SHA256 }}
