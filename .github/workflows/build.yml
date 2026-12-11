@@ -30,6 +30,19 @@ jobs:
           echo "Release signing configured."
 
       - run: flutter build apk --release
+      - name: Verify the release signer and version
+        env:
+          EXPECTED: ${{ secrets.EXPECTED_SIGNER_SHA256 }}
+        run: |
+          set -e
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          echo "pubspec: $(grep -m1 '^version:' pubspec.yaml)"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)
+          if [ -z "$APKSIGNER" ]; then echo "apksigner not found on the runner"; exit 1; fi
+          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'SHA-256 digest' | awk '{print $NF}' | tr 'A-F' 'a-f' | tr -d ':')
+          echo "signer_sha256=$FP"
+          if [ "$FP" != "$EXPECTED" ]; then echo "::error::signer does not match the shared release key"; exit 1; fi
+          echo "Signer matches the shared release key."
       - name: Name APK
         run: cp build/app/outputs/flutter-apk/app-release.apk egypt-discover-${{ github.ref_name }}.apk
       - uses: softprops/action-gh-release@v2
